@@ -53,6 +53,19 @@ Phase 1 では制御ビットを以下に固定します。
 - CLI の想定呼び出しは `framegen --frames 2000 --out frames.bin`
 - 出力ファイルは `256 * N byte` の連結データ
 
+UART ストリーミング時の想定呼び出し:
+
+- `framegen --frames 2000 --serial-port COM5 --baud 3000000`
+- 1 フレーム 256 byte をヘッダなしで連続送信する
+
+## UART ストリーミング
+- 物理接続は USB-Serial(UART)
+- UART 設定は `3,000,000 baud / 8N1`
+- 1 フレーム 256 byte をそのまま送る
+- Tang Nano 側は 256 byte ごとにフレーム境界を数える
+
+この方式では再同期機構がないため、1 byte 脱落時はフレーム境界がずれ続けます。受信 FIFO インターフェース設計は `docs/tang-nano-uart-fifo-interface.md` に分離しています。
+
 ## テスト方針
 ### ユニットテスト
 最低限、以下を確認します。
