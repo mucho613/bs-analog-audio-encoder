@@ -9,7 +9,7 @@ fn main() {
         Ok(args) => args,
         Err(message) => {
             eprintln!("{message}");
-            eprintln!("usage: framegen --frames <N> (--out <PATH> | --serial-port <PORT> [--baud <RATE>])");
+            eprintln!("usage: framegen --frames <N> (--out <PATH> | --serial-port <PORT> [--baud <RATE>] [--pace-ms <MS>])");
             std::process::exit(2);
         }
     };
@@ -23,7 +23,11 @@ fn main() {
                 std::process::exit(1);
             }
         }
-        Destination::Serial { port, baud } => {
+        Destination::Serial {
+            port,
+            baud,
+            frame_period,
+        } => {
             let mut serial = match open_uart_writer(&port, baud) {
                 Ok(port) => port,
                 Err(error) => {
@@ -32,7 +36,9 @@ fn main() {
                 }
             };
 
-            if let Err(error) = stream_n_frames(&mut serial, &mut frame_gen, args.frames) {
+            if let Err(error) =
+                stream_n_frames(&mut serial, &mut frame_gen, args.frames, frame_period)
+            {
                 eprintln!("failed to stream frames: {error}");
                 std::process::exit(1);
             }

@@ -56,6 +56,7 @@ Phase 1 では制御ビットを以下に固定します。
 UART ストリーミング時の想定呼び出し:
 
 - `framegen --frames 2000 --serial-port COM5 --baud 3000000`
+- 1ms 周期に合わせる場合は `framegen --frames 2000 --serial-port COM5 --baud 3000000 --pace-ms 1`
 - 1 フレーム 256 byte をヘッダなしで連続送信する
 - 位相確認用の単純パターン送信は `cargo run --bin send_pattern -- --serial-port COM5 --baud 3000000 --byte 0x1E --count 64`
 
@@ -63,6 +64,7 @@ UART ストリーミング時の想定呼び出し:
 - 物理接続は USB-Serial(UART)
 - UART 設定は `3,000,000 baud / 8N1`
 - 1 フレーム 256 byte をそのまま送る
+- 必要に応じて PC 側は `--pace-ms 1` で 1ms 周期へペーシングする
 - Tang Nano 側は 256 byte ごとにフレーム境界を数える
 
 この方式では再同期機構がないため、1 byte 脱落時はフレーム境界がずれ続けます。受信 FIFO インターフェース設計は `docs/tang-nano-uart-fifo-interface.md` に分離しています。
